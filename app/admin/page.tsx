@@ -1,5 +1,6 @@
 'use client';
 
+import { isAdmin } from '@/lib/is-admin'
 import { useState, useEffect } from 'react';
 import { ExportAlumnosButton, ExpedienteModal, useExpedientes } from '@/components/admin/ExpedienteTools'
 import BecasTab from '@/components/admin/BecasTab'
@@ -167,8 +168,7 @@ export default function AdminPage() {
       return
     }
 
-    const isAdmin = user.user_metadata?.role === 'admin' || user.app_metadata?.role === 'admin'
-    if (!isAdmin) {
+    if (!isAdmin(user)) {
       await supabase.auth.signOut()
       router.push('/login')
       return

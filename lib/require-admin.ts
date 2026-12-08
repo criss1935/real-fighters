@@ -1,8 +1,6 @@
 import { NextRequest } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-admin'
-
-// Mismo criterio que usa /admin y las policies RLS del proyecto.
-const ADMIN_EMAILS = ['gil.hnava@gmail.com']
+import { isAdmin } from '@/lib/is-admin'
 
 export async function requireAdmin(req: NextRequest) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
@@ -10,11 +8,7 @@ export async function requireAdmin(req: NextRequest) {
   const { data, error } = await supabaseAdmin.auth.getUser(token)
   const user = data?.user
   if (error || !user) return null
-  const isAdmin =
-    user.user_metadata?.role === 'admin' ||
-    user.app_metadata?.role === 'admin' ||
-    (user.email ? ADMIN_EMAILS.includes(user.email.toLowerCase()) : false)
-  return isAdmin ? user : null
+  return isAdmin(user) ? user : null
 }
 
 // Rate limit en memoria por IP. Suficiente para una tablet en recepción;

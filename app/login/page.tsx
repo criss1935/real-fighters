@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { isAdmin } from '@/lib/is-admin'
 import { useRouter } from 'next/navigation'
 import { Shield } from 'lucide-react'
 import Link from 'next/link'
@@ -29,7 +30,7 @@ export default function LoginPage() {
       // Verificar que el usuario tenga rol de admin
       const { data: { user } } = await supabase.auth.getUser()
       
-      if (user?.user_metadata?.role !== 'admin' && user?.app_metadata?.role !== 'admin') {
+      if (!isAdmin(user)) {
         await supabase.auth.signOut()
         throw new Error('No tienes permisos de administrador')
       }
