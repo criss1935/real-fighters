@@ -23,7 +23,7 @@ export default function StudentsPage() {
   async function loadStudents() {
     const { data, error } = await supabase
       .from('students')
-      .select('*')
+      .select('id, name, discipline, belt_level, gym, photo_url, weight_kg')
       .eq('status', 'active')
       .order('belt_level', { ascending: false })
       .order('name')
