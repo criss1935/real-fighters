@@ -8,7 +8,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 // ✅ SOLO cliente público (frontend)
-export const supabase = createClient(
-  supabaseUrl,
-  supabaseAnonKey
-)
+// Real Fighters vive en el schema `rf` del proyecto compartido de DC Consulting.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  db: { schema: 'rf' },
+})

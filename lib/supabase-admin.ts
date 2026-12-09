@@ -9,6 +9,7 @@ export const hasServiceRole = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && su
 
 // Cliente con service role - SOLO para API routes (server-side)
 export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey || 'missing-service-role-key', {
+  db: { schema: 'rf' },
   auth: {
     autoRefreshToken: false,
     persistSession: false,
