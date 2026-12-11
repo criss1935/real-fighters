@@ -11,22 +11,45 @@ export default function StudentsPage() {
   const [selectedDiscipline, setSelectedDiscipline] = useState('all')
   const [selectedGym, setSelectedGym] = useState('all')
   const [loading, setLoading] = useState(true)
+  // Solo alumnos con cuenta y staff ven el directorio (datos personales de la academia).
+  const [signedIn, setSignedIn] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [signingIn, setSigningIn] = useState(false)
 
   useEffect(() => {
-    loadStudents()
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setSignedIn(true)
+        loadStudents()
+      } else {
+        setLoading(false)
+      }
+    })
   }, [])
+
+  async function handleSignIn(e: React.FormEvent) {
+    e.preventDefault()
+    setSigningIn(true)
+    setAuthError(null)
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    setSigningIn(false)
+    if (error) {
+      setAuthError('Correo o contraseña incorrectos.')
+      return
+    }
+    setSignedIn(true)
+    setLoading(true)
+    loadStudents()
+  }
 
   useEffect(() => {
     filterStudents()
   }, [students, searchTerm, selectedDiscipline, selectedGym])
 
   async function loadStudents() {
-    const { data, error } = await supabase
-      .from('students')
-      .select('id, name, discipline, belt_level, gym, photo_url, weight_kg')
-      .eq('status', 'active')
-      .order('belt_level', { ascending: false })
-      .order('name')
+    const { data } = await supabase.rpc('student_directory')
 
     if (data) {
       setStudents(data)
@@ -60,6 +83,55 @@ export default function StudentsPage() {
 
   const disciplines = Array.from(new Set(students.map(s => s.discipline).filter(Boolean)))
   const gyms = Array.from(new Set(students.map(s => s.gym).filter(Boolean)))
+
+  if (!loading && !signedIn) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-12">
+        <div className="container mx-auto max-w-md px-4">
+          <h1 className="text-4xl font-bold text-gray-900 mb-3 text-center">Nuestros Alumnos</h1>
+          <p className="text-gray-600 text-center mb-8">
+            Esta sección es solo para alumnos de Real Fighters. Entra con la cuenta que activaste con tu liga de
+            recepción.
+          </p>
+          <form onSubmit={handleSignIn} className="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <div>
+              <label htmlFor="rf-email" className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
+              <input
+                id="rf-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-600 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label htmlFor="rf-pass" className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+              <input
+                id="rf-pass"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-600 focus:border-transparent"
+              />
+            </div>
+            {authError && <p role="alert" className="text-sm font-semibold text-red-700">{authError}</p>}
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full bg-red-600 text-white font-semibold py-2.5 rounded-lg hover:bg-red-700 disabled:opacity-60"
+            >
+              {signingIn ? 'Entrando...' : 'Entrar'}
+            </button>
+            <p className="text-sm text-gray-500 text-center">¿Aún no tienes cuenta? Pide tu liga de activación en recepción.</p>
+          </form>
+        </div>
+      </div>
+    )
+  }
 
   if (loading) {
     return (
@@ -231,12 +303,6 @@ export default function StudentsPage() {
                         <span className="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded text-xs font-bold">
                           {student.belt_level}
                         </span>
-                      </p>
-                    )}
-
-                    {student.weight_kg && (
-                      <p className="text-xs text-gray-500">
-                        Peso: {student.weight_kg} kg
                       </p>
                     )}
 
