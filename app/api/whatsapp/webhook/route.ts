@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { after } from "next/server";
+import { BOT_ENABLED } from "@/lib/bot/enabled";
 import { generateReply } from "@/lib/bot/reply";
 import type { ChatMessage } from "@/lib/bot/state";
 
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
   const message = extractTextMessage(body);
 
   // Ignora silenciosamente status updates, entregas y mensajes no-texto
-  if (message && !processedMessageIds.has(message.id)) {
+  if (BOT_ENABLED && message && !processedMessageIds.has(message.id)) {
     rememberMessageId(message.id);
     // after() difiere el trabajo hasta después de responder el 200 a Meta
     after(async () => {

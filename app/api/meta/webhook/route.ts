@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { wantsHuman, handoffMessage } from "@/lib/bot/prompt";
+import { BOT_ENABLED } from "@/lib/bot/enabled";
 import { generateReply } from "@/lib/bot/reply";
 import {
   alreadyProcessed,
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
 
   const messages = collectMessages(body);
 
-  if (messages.length > 0) {
+  if (BOT_ENABLED && messages.length > 0) {
     // after() difiere el trabajo hasta después de responder el 200 a Meta
     after(async () => {
       const results = await Promise.allSettled(messages.map(handleIncomingMessage));
